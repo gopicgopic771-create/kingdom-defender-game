@@ -22,9 +22,12 @@ jobs:
 
       - name: Find project
         run: |
-          PROJECT=$(find game -name package.json -printf '%h\n' | head -1)
-          test -n "$PROJECT"
-          test -d "$PROJECT/android"
+          PROJECT=$(find game -name package.json -not -path '*/node_modules/*' -print -quit)
+          if [ -z "$PROJECT" ]; then
+            echo "package.json not found"
+            exit 1
+          fi
+          PROJECT=$(dirname "$PROJECT")
           echo "PROJECT_DIR=$PROJECT" >> "$GITHUB_ENV"
 
       - name: Setup Node.js
@@ -38,19 +41,26 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install dependencies
+      - name: Install project dependencies
         run: |
           cd "$PROJECT_DIR"
           npm install
 
-      - name: Build game
+      - name: Install Capacitor Android
+        run: |
+          cd "$PROJECT_DIR"
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/splash-screen @capacitor/status-bar @capacitor/screen-orientation
+
+      - name: Build web game
         run: |
           cd "$PROJECT_DIR"
           npm run build
 
-      - name: Sync Android project
+      - name: Create Android project
         run: |
           cd "$PROJECT_DIR"
+          npx cap add android
           npx cap sync android
 
       - name: Build APK
