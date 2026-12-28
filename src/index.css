@@ -1,0 +1,141 @@
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  font-family: Arial, sans-serif;
+  background: #0e131b;
+  color: #f4efe4;
+}
+
+body {
+  overflow: hidden;
+}
+
+.game {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 10px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: 20px;
+  color: #e9bd69;
+  margin: 0;
+}
+
+.topbar p {
+  margin: 4px 0;
+  color: #b8c1cf;
+  font-size: 12px;
+}
+
+.stats {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.game-world {
+  position: relative;
+  flex: 1;
+  min-height: 180px;
+  border: 2px solid #9d7b43;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.game-world canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.world-label {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #fff;
+  pointer-events: none;
+}
+
+.controls {
+  background: #1a2433;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.controls h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  color: #e9bd69;
+}
+
+.tower-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+button {
+  border: 1px solid #a17b42;
+  border-radius: 9px;
+  background: #29384a;
+  color: white;
+  padding: 10px 4px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  background: #53647a;
+}
+
+.message {
+  color: #f2ca78;
+  font-size: 12px;
+  margin: 10px 0 4px;
+}
+
+.wave-button {
+  width: 100%;
+  background: #8b5729;
+  padding: 13px;
+  font-size: 14px;
+}
+
+@media (orientation: landscape) {
+  .game {
+    flex-direction: row;
+  }
+
+  .topbar {
+    display: none;
+  }
+
+  .game-world {
+    flex: 2;
+  }
+
+  .controls {
+    flex: 1;
+  }
+}
