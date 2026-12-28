@@ -2,6 +2,9 @@ name: Build Kingdom Defender APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
@@ -11,25 +14,32 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract game project
+      - name: Extract game ZIP
         run: |
-          mkdir game
+          mkdir -p game
           unzip -q "kingdom-defender (1).zip" -d game
-          find game -maxdepth 3 -type f | head -80
 
       - name: Find project folder
         run: |
           PROJECT=$(find game -name package.json -printf '%h\n' | head -1)
-          test -n "$PROJECT"
-          echo "PROJECT_DIR=$PROJECT" >> $GITHUB_ENV
+          if [ -z "$PROJECT" ]; then
+            echo "ERROR: package.json not found in ZIP"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT" >> "$GITHUB_ENV"
+          echo "Project found: $PROJECT"
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install and build game
+      - name: Install dependencies
         run: |
           cd "$PROJECT_DIR"
           npm install
+
+      - name: Build game
+        run: |
+          cd "$PROJECT_DIR"
           npm run build
