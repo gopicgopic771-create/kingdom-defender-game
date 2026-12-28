@@ -1,0 +1,163 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomCode": {
+        ".read": "auth != null && (data.child('players').child(auth.uid).exists() || !data.exists() || (data.child('meta/status').val() == 'lobby' && data.child('meta/playerCount').val() < 2))",
+        "meta": {
+          ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() == auth.uid) || (data.child('hostUid').val() == auth.uid && newData.child('hostUid').val() == auth.uid) || (!newData.exists() && data.child('hostUid').val() == auth.uid))",
+          ".validate": "newData.hasChildren(['hostUid', 'status', 'playerCount', 'createdAt']) && $roomCode.matches(/^[A-Z0-9]{6}$/)",
+          "hostUid": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "status": {
+            ".validate": "newData.val() == 'lobby' || newData.val() == 'playing' || newData.val() == 'paused' || newData.val() == 'victory' || newData.val() == 'defeat'"
+          },
+          "playerCount": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "guestJoined": {
+            ".write": "auth != null && root.child('rooms').child($roomCode).child('players').child(auth.uid).exists()",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && (auth.uid == $uid || root.child('rooms').child($roomCode).child('meta/hostUid').val() == auth.uid)",
+            ".validate": "newData.hasChildren(['uid', 'name', 'role', 'ready', 'coins', 'connected']) && newData.child('uid').val() == $uid",
+            "uid": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+            },
+            "role": {
+              ".validate": "newData.val() == 'host' || newData.val() == 'guest'"
+            },
+            "ready": {
+              ".validate": "newData.isBoolean()"
+            },
+            "coins": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999999"
+            },
+            "kills": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+            },
+            "connected": {
+              ".validate": "newData.isBoolean()"
+            },
+            "lastSeen": {
+              ".validate": "newData.isNumber()"
+            }
+          }
+        },
+        "gameState": {
+          ".write": "auth != null && root.child('rooms').child($roomCode).child('meta/hostUid').val() == auth.uid",
+          ".validate": "newData.hasChildren(['wave', 'castleHp', 'maxCastleHp', 'score', 'waveActive'])",
+          "wave": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50"
+          },
+          "maxWaves": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50"
+          },
+          "castleHp": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+          },
+          "maxCastleHp": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 500"
+          },
+          "score": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000"
+          },
+          "waveActive": {
+            ".validate": "newData.isBoolean()"
+          },
+          "speed": {
+            ".validate": "newData.val() == 1 || newData.val() == 2"
+          },
+          "enemiesRemaining": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+          },
+          "enemiesSlain": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+          },
+          "nextWaveCountdown": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+          },
+          "bossName": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "bossHp": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500000"
+          },
+          "bossMaxHp": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500000"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "enemies": {
+            "$enemyId": {
+              ".validate": "newData.hasChildren(['id', 'type', 'progress', 'hp', 'maxHp'])",
+              "id": { ".validate": "newData.isString() && newData.val().length <= 32" },
+              "type": { ".validate": "newData.val() == 'goblin' || newData.val() == 'orc' || newData.val() == 'knight' || newData.val() == 'wyrm' || newData.val() == 'golem_boss' || newData.val() == 'dragon_boss'" },
+              "progress": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1.2" },
+              "hp": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500000" },
+              "maxHp": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 500000" },
+              "slowed": { ".validate": "newData.isBoolean()" },
+              "laneOffset": { ".validate": "newData.isNumber() && newData.val() >= -2 && newData.val() <= 2" }
+            }
+          }
+        },
+        "towers": {
+          "$padId": {
+            ".write": "auth != null && root.child('rooms').child($roomCode).child('players').child(auth.uid).exists() && ((!data.exists() && newData.child('ownerUid').val() == auth.uid) || (data.child('ownerUid').val() == auth.uid) || (root.child('rooms').child($roomCode).child('meta/hostUid').val() == auth.uid))",
+            ".validate": "newData.hasChildren(['padId', 'type', 'level', 'ownerUid', 'ownerSeat'])",
+            "padId": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
+            },
+            "type": {
+              ".validate": "newData.val() == 'archer' || newData.val() == 'cannon' || newData.val() == 'magic' || newData.val() == 'ice'"
+            },
+            "level": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+            },
+            "ownerUid": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "ownerSeat": {
+              ".validate": "newData.val() == 1 || newData.val() == 2"
+            },
+            "spent": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            }
+          }
+        },
+        "actions": {
+          "$actionId": {
+            ".write": "auth != null && root.child('rooms').child($roomCode).child('players').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['type', 'uid', 'createdAt']) && newData.child('uid').val() == auth.uid",
+            "type": {
+              ".validate": "newData.val() == 'send_wave' || newData.val() == 'set_speed' || newData.val() == 'toggle_pause' || newData.val() == 'restart' || newData.val() == 'build' || newData.val() == 'upgrade' || newData.val() == 'sell'"
+            },
+            "uid": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "padId": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20" },
+            "towerType": { ".validate": "newData.val() == 'archer' || newData.val() == 'cannon' || newData.val() == 'magic' || newData.val() == 'ice'" },
+            "value": { ".validate": "newData.isNumber() || newData.isBoolean()" },
+            "createdAt": { ".validate": "newData.isNumber()" }
+          }
+        }
+      }
+    }
+  }
+}

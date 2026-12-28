@@ -1,0 +1,23 @@
+{
+  "appId": "com.kingdomdefender.game",
+  "appName": "Kingdom Defender",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "overlaysWebView": true
+    },
+    "ScreenOrientation": {
+      "orientation": "landscape"
+    }
+  }
+}
