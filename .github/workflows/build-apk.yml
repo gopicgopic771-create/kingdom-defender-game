@@ -1,4 +1,5 @@
-name: Build Kingdom Defender APK
+
+name: Build Kingdom Defender Android APK
 
 on:
   workflow_dispatch:
@@ -19,20 +20,23 @@ jobs:
           mkdir -p game
           unzip -q "kingdom-defender (1).zip" -d game
 
-      - name: Find project folder
+      - name: Find project
         run: |
           PROJECT=$(find game -name package.json -printf '%h\n' | head -1)
-          if [ -z "$PROJECT" ]; then
-            echo "ERROR: package.json not found in ZIP"
-            exit 1
-          fi
+          test -n "$PROJECT"
+          test -d "$PROJECT/android"
           echo "PROJECT_DIR=$PROJECT" >> "$GITHUB_ENV"
-          echo "Project found: $PROJECT"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
 
       - name: Install dependencies
         run: |
@@ -43,3 +47,20 @@ jobs:
         run: |
           cd "$PROJECT_DIR"
           npm run build
+
+      - name: Sync Android project
+        run: |
+          cd "$PROJECT_DIR"
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR/android"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kingdom-Defender-APK
+          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
